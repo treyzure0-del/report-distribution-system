@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartReport AI — Academic Report Distribution Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --primary: #0F172A;
+  --secondary: #1E40AF;
+  --accent: #14B8A6;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface2: #F1F5F9;
+  --border: #E2E8F0;
+  --border2: #CBD5E1;
+  --text: #0F172A;
+  --text2: #475569;
+  --text3: #94A3B8;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --info: #3B82F6;
+  --sidebar-w: 240px;
+  --header-h: 60px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* ─── Auth Layer ─── */
+#auth-layer { position: fixed; inset: 0; z-index: 1000; background: var(--primary); display: flex; align-items: center; justify-content: center; }
+.auth-card { background: var(--surface); border-radius: 16px; padding: 40px; width: 420px; box-shadow: var(--shadow-md); }
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+.auth-logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, var(--secondary), var(--accent)); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+.auth-logo-text { font-weight: 700; font-size: 18px; color: var(--primary); }
+.auth-logo-text span { color: var(--accent); }
+.auth-title { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.auth-sub { color: var(--text2); font-size: 13px; margin-bottom: 28px; }
+.role-tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius); padding: 4px; margin-bottom: 24px; }
+.role-tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text2); transition: all .15s; border: none; background: none; }
+.role-tab.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+.form-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border2); border-radius: var(--radius); font-family: inherit; font-size: 14px; color: var(--text); background: var(--surface); transition: border-color .15s; outline: none; }
+.form-input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(30,64,175,.1); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; white-space: nowrap; }
+.btn-primary { background: var(--secondary); color: #fff; width: 100%; justify-content: center; padding: 12px; }
+.btn-primary:hover { background: #1D3A9F; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.btn-secondary:hover { background: var(--border); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: #0F9C8A; }
+.btn-ghost { background: none; color: var(--text2); padding: 8px 12px; }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.auth-demo { margin-top: 20px; padding: 12px; background: var(--surface2); border-radius: var(--radius); font-size: 12px; color: var(--text2); }
+.auth-demo strong { color: var(--text); }
+
+/* ─── App Shell ─── */
+#app { display: none; height: 100vh; overflow: hidden; }
+.sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar-w); background: var(--primary); display: flex; flex-direction: column; z-index: 100; }
+.sidebar-logo { padding: 20px 20px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sidebar-logo-mark { width: 32px; height: 32px; background: linear-gradient(135deg, var(--secondary), var(--accent)); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+.sidebar-logo-text { font-size: 15px; font-weight: 700; color: #fff; }
+.sidebar-logo-text span { color: var(--accent); }
+.sidebar-section { padding: 8px 12px 4px; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .8px; margin-top: 8px; }
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 8px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,.6); font-size: 13px; font-weight: 500; transition: all .15s; margin-bottom: 2px; text-decoration: none; }
+.nav-item:hover { background: rgba(255,255,255,.08); color: rgba(255,255,255,.9); }
+.nav-item.active { background: rgba(30,64,175,.5); color: #fff; }
+.nav-item .nav-icon { width: 18px; text-align: center; font-size: 14px; }
+.nav-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+.sidebar-footer { padding: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; cursor: pointer; transition: background .15s; }
+.sidebar-user:hover { background: rgba(255,255,255,.06); }
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 500; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: rgba(255,255,255,.45); }
+
+/* ─── Main Content ─── */
+.main { margin-left: var(--sidebar-w); height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+.topbar { position: sticky; top: 0; height: var(--header-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 16px; z-index: 50; }
+.topbar-title { font-size: 16px; font-weight: 600; flex: 1; }
+.topbar-search { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 12px; width: 280px; }
+.topbar-search input { border: none; background: none; outline: none; font-family: inherit; font-size: 13px; color: var(--text); width: 100%; }
+.topbar-search input::placeholder { color: var(--text3); }
+.topbar-search i { color: var(--text3); font-size: 13px; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn { width: 36px; height: 36px; border-radius: var(--radius); background: none; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); transition: all .15s; position: relative; }
+.icon-btn:hover { background: var(--surface2); color: var(--text); }
+.icon-btn .badge { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; background: var(--danger); border-radius: 50%; font-size: 9px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; }
+.content { flex: 1; padding: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── Page Header ─── */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-header h1 { font-size: 20px; font-weight: 600; }
+.page-header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.page-actions { display: flex; gap: 8px; }
+
+/* ─── Stats Grid ─── */
+.stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 20px; }
+.stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); margin-bottom: 8px; }
+.stat-value { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.stat-change { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+.stat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+.stat-icon.blue { background: #EFF6FF; color: var(--info); }
+.stat-icon.green { background: #ECFDF5; color: var(--success); }
+.stat-icon.amber { background: #FFFBEB; color: var(--warning); }
+.stat-icon.red { background: #FEF2F2; color: var(--danger); }
+.stat-icon.teal { background: #F0FDFA; color: var(--accent); }
+.stat-icon.purple { background: #F5F3FF; color: #7C3AED; }
+
+/* ─── Cards ─── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 600; }
+.card-body { padding: 20px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+/* ─── Tables ─── */
+.table-container { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--text3); background: var(--surface2); border-bottom: 1px solid var(--border); }
+tbody td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background .1s; }
+tbody tr:hover { background: var(--surface2); }
+
+/* ─── Badges ─── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-success { background: #ECFDF5; color: #059669; }
+.badge-warning { background: #FFFBEB; color: #D97706; }
+.badge-danger { background: #FEF2F2; color: #DC2626; }
+.badge-info { background: #EFF6FF; color: #2563EB; }
+.badge-purple { background: #F5F3FF; color: #7C3AED; }
+.badge-gray { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+.badge-teal { background: #F0FDFA; color: #0F766E; }
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ─── Upload Area ─── */
+.upload-zone { border: 2px dashed var(--border2); border-radius: var(--radius-lg); padding: 48px; text-align: center; cursor: pointer; transition: all .2s; }
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--secondary); background: #EFF6FF; }
+.upload-icon { width: 56px; height: 56px; background: var(--surface2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--text3); margin: 0 auto 16px; }
+.upload-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.upload-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+.upload-formats { font-size: 11px; color: var(--text3); }
+
+/* ─── Progress Bar ─── */
+.progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--secondary); border-radius: 3px; transition: width .3s; }
+.progress-fill.success { background: var(--success); }
+.progress-fill.warning { background: var(--warning); }
+
+/* ─── Match Card ─── */
+.match-row { display: grid; grid-template-columns: 2fr 1fr 2fr 1.5fr 1fr; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.match-row:last-child { border-bottom: none; }
+.match-row:hover { background: var(--surface2); }
+.match-student { display: flex; align-items: center; gap: 10px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.avatar-blue { background: #DBEAFE; color: var(--info); }
+.avatar-green { background: #D1FAE5; color: var(--success); }
+.avatar-purple { background: #EDE9FE; color: #7C3AED; }
+.avatar-amber { background: #FEF3C7; color: var(--warning); }
+.avatar-teal { background: #CCFBF1; color: var(--accent); }
+.avatar-pink { background: #FCE7F3; color: #DB2777; }
+.match-name { font-size: 13px; font-weight: 500; }
+.match-id { font-size: 11px; color: var(--text3); }
+.confidence-bar { display: flex; align-items: center; gap: 8px; }
+.confidence-num { font-size: 12px; font-weight: 600; width: 34px; text-align: right; }
+
+/* ─── Delivery Cards ─── */
+.delivery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.delivery-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+.delivery-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.delivery-card-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.delivery-timeline { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.timeline-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.timeline-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.timeline-dot.active { background: var(--success); }
+.timeline-dot.pending { background: var(--warning); }
+.timeline-dot.inactive { background: var(--border2); }
+
+/* ─── Student/Parent Portal ─── */
+.portal-header { background: var(--primary); color: #fff; padding: 20px 24px; margin: -24px -24px 24px; }
+.portal-student-info { display: flex; align-items: center; gap: 16px; }
+.portal-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; }
+.report-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .15s; }
+.report-card:hover { border-color: var(--secondary); box-shadow: var(--shadow); }
+.report-icon { width: 40px; height: 40px; background: #EFF6FF; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--info); font-size: 18px; flex-shrink: 0; }
+.report-name { font-size: 13px; font-weight: 600; }
+.report-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.report-actions { margin-left: auto; display: flex; gap: 6px; }
+
+/* ─── Analytics ─── */
+.chart-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.bar-track { width: 100%; background: var(--surface2); border-radius: 4px; overflow: hidden; height: 120px; display: flex; align-items: flex-end; }
+.bar-fill { width: 100%; background: var(--secondary); border-radius: 4px 4px 0 0; transition: height .3s; }
+.bar-label { font-size: 10px; color: var(--text3); }
+.bar-value { font-size: 11px; font-weight: 600; color: var(--text2); }
+.chart-bars { display: flex; gap: 8px; align-items: flex-end; height: 140px; padding: 0 8px; }
+
+/* ─── QR Code ─── */
+.qr-placeholder { width: 140px; height: 140px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 48px; color: var(--text3); }
+
+/* ─── Tabs ─── */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.tab { padding: 10px 20px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; }
+.tab.active { color: var(--secondary); border-bottom-color: var(--secondary); }
+.tab:hover:not(.active) { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ─── Upload Progress Overlay ─── */
+.upload-progress { display: none; }
+.upload-progress.active { display: block; }
+.processing-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.processing-item:last-child { border-bottom: none; }
+.file-icon { width: 32px; height: 32px; background: #EFF6FF; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--info); font-size: 14px; flex-shrink: 0; }
+
+/* ─── Notification Toast ─── */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; min-width: 300px; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 10px; animation: slideIn .2s ease; }
+.toast.success { border-left: 3px solid var(--success); }
+.toast.warning { border-left: 3px solid var(--warning); }
+.toast.info { border-left: 3px solid var(--info); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ─── Search Input ─── */
+.search-input { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 8px 12px; width: 260px; }
+.search-input input { border: none; background: none; outline: none; font-family: inherit; font-size: 13px; color: var(--text); width: 100%; }
+.search-input i { color: var(--text3); font-size: 13px; }
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+/* ─── Separator ─── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ─── Donut Chart (CSS) ─── */
+.donut { width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(var(--success) 0deg 252deg, var(--warning) 252deg 302deg, var(--danger) 302deg 360deg); position: relative; }
+.donut-hole { position: absolute; inset: 16px; background: var(--surface); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ─── Form row ─── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+
+/* ─── Select ─── */
+select.form-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; padding-right: 32px; cursor: pointer; }
+
+/* ─── Audit Log ─── */
+.audit-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.audit-item:last-child { border-bottom: none; }
+.audit-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 5px; flex-shrink: 0; }
+.audit-content { flex: 1; }
+.audit-action { font-size: 13px; }
+.audit-time { font-size: 11px; color: var(--text3); }
+
+/* ─── Mini chart ─── */
+.sparkline { width: 100%; height: 40px; }
+
+/* ─── Modal ─── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 500; display: flex; align-items: center; justify-content: center; display: none; }
+.modal-overlay.active { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius-lg); width: 560px; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ─── Topbar pill ─── */
+.school-pill { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 500; }
+.school-pill i { color: var(--accent); }
+
+/* ─── Empty State ─── */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-icon { width: 64px; height: 64px; background: var(--surface2); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--text3); margin: 0 auto 16px; }
+.empty-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.empty-sub { font-size: 13px; color: var(--text2); max-width: 320px; margin: 0 auto 20px; }
+
+/* ─── Tag ─── */
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 4px; font-size: 11px; color: var(--text2); }
+
+/* Role-based theming */
+.student-accent { --secondary: #059669; --accent: #10B981; }
+.parent-accent { --secondary: #7C3AED; --accent: #8B5CF6; }
+
+/* ─── Responsive ─── */
+@media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .two-col, .three-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Auth Layer -->
+<div id="auth-layer">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">SR</div>
+      <div class="auth-logo-text">SmartReport <span>AI</span></div>
+    </div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to your SmartReport AI account</p>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('admin')"><i class="fa-solid fa-shield-halved"></i> Administrator</button>
+      <button class="role-tab" onclick="setRole('student')"><i class="fa-solid fa-graduation-cap"></i> Student</button>
+      <button class="role-tab" onclick="setRole('parent')"><i class="fa-solid fa-people-roof"></i> Parent</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" id="login-email" value="admin@kampalaacademy.ac.ug" placeholder="Enter your email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" id="login-password" value="••••••••••" placeholder="Enter your password">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+    <div class="auth-demo">
+      <strong>Demo credentials</strong> — admin@kampalaacademy.ac.ug · Any password · All three roles accessible
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- Add Student Modal -->
+<div class="modal-overlay" id="modal-add-student">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:15px;font-weight:600">Add new student</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-add-student')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="form-group" style="margin:0"><label class="form-label">Student ID</label><input class="form-input" value="KA-2025-047" placeholder="KA-2025-XXX"></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Full Name</label><input class="form-input" placeholder="Full name"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="form-group" style="margin:0"><label class="form-label">Class</label><select class="form-input"><option>S.4 East</option><option>S.4 West</option><option>S.5 Science</option><option>S.5 Arts</option><option>S.6 Science</option><option>S.6 Arts</option></select></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Student Email</label><input class="form-input" placeholder="student@email.com"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="form-group" style="margin:0"><label class="form-label">Student Phone (WhatsApp)</label><input class="form-input" placeholder="+256 7XX XXX XXX"></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Parent Phone</label><input class="form-input" placeholder="+256 7XX XXX XXX"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:16px">
+        <div class="form-group" style="margin:0"><label class="form-label">Parent Email</label><input class="form-input" placeholder="parent@email.com"></div>
+        <div class="form-group" style="margin:0"><label class="form-label">Preferred Delivery</label><select class="form-input"><option>WhatsApp (Auto)</option><option>Email</option><option>SMS</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-student')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStudentSuccess()"><i class="fa-solid fa-plus"></i> Add student</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Report Modal -->
+<div class="modal-overlay" id="modal-report">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h3 style="font-size:15px;font-weight:600">Term 2 Report — Amara Nanteza</h3>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">KA-2024-031 · S.4 East · Delivered 12 Jun 2025</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-report')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+        <div class="stat-card" style="flex:1;min-width:100px;padding:12px 16px">
+          <div class="stat-label">Aggregate</div>
+          <div class="stat-value" style="font-size:20px;color:var(--success)">12</div>
+        </div>
+        <div class="stat-card" style="flex:1;min-width:100px;padding:12px 16px">
+          <div class="stat-label">Division</div>
+          <div class="stat-value" style="font-size:20px">II</div>
+        </div>
+        <div class="stat-card" style="flex:1;min-width:100px;padding:12px 16px">
+          <div class="stat-label">Position</div>
+          <div class="stat-value" style="font-size:20px">3<span style="font-size:12px">rd</span></div>
+        </div>
+        <div class="stat-card" style="flex:1;min-width:100px;padding:12px 16px">
+          <div class="stat-label">Out of</div>
+          <div class="stat-value" style="font-size:20px">42</div>
+        </div>
+      </div>
+      <table style="margin-bottom:16px">
+        <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr><td>Mathematics</td><td>78</td><td><span class="badge badge-success">B2</span></td><td>Excellent</td></tr>
+          <tr><td>English Language</td><td>82</td><td><span class="badge badge-success">B2</span></td><td>Very Good</td></tr>
+          <tr><td>Physics</td><td>71</td><td><span class="badge badge-info">B3</span></td><td>Good</td></tr>
+          <tr><td>Chemistry</td><td>65</td><td><span class="badge badge-info">C4</span></td><td>Good</td></tr>
+          <tr><td>Biology</td><td>74</td><td><span class="badge badge-success">B3</span></td><td>Good</td></tr>
+          <tr><td>Geography</td><td>58</td><td><span class="badge badge-warning">C5</span></td><td>Fair</td></tr>
+        </tbody>
+      </table>
+      <div style="background:var(--surface2);border-radius:var(--radius);padding:12px;font-size:13px;color:var(--text2)">
+        <strong style="color:var(--text)">Class teacher's comment:</strong> Amara has shown remarkable improvement this term. Dedication to studies is commendable. Encourage continued effort in Geography.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-report')">Close</button>
+      <button class="btn btn-primary" onclick="showToast('Report downloaded successfully','success')"><i class="fa-solid fa-download"></i> Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-mark">SR</div>
+      <div class="sidebar-logo-text">SmartReport <span>AI</span></div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="doLogout()">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Dr. Sarah Muwanga</div>
+          <div class="user-role" id="user-role">Administrator</div>
+        </div>
+        <i class="fa-solid fa-arrow-right-from-bracket" style="color:rgba(255,255,255,.35);font-size:13px"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="school-pill"><i class="fa-solid fa-school"></i> Kampala Academy S.S.</div>
+      <div class="topbar-search">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" placeholder="Search students, reports..." oninput="filterStudents(this.value)">
+      </div>
+      <div class="topbar-actions">
+        <div class="icon-btn" onclick="showToast('3 reports pending review','warning')">
+          <i class="fa-solid fa-bell"></i>
+          <div class="badge">3</div>
+        </div>
+        <div class="icon-btn" onclick="navigate('settings')">
+          <i class="fa-solid fa-gear"></i>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ─── ADMIN PAGES ─── -->
+
+      <!-- Dashboard -->
+      <div class="page" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <h1>Dashboard overview</h1>
+            <p>Kampala Academy · Term 2, 2025 · Last updated 12 Jun 2025, 09:41 AM</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm" onclick="navigate('upload')"><i class="fa-solid fa-upload"></i> Upload reports</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Report exported to Excel','success')"><i class="fa-solid fa-chart-bar"></i> Export analytics</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-label">Total students</div>
+            <div class="stat-value">1,247</div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-up"></i> 24 new this term</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fa-solid fa-file-pdf"></i></div>
+            <div class="stat-label">Reports uploaded</div>
+            <div class="stat-value">1,186</div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-up"></i> 95.1% coverage</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value">1,091</div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-up"></i> 91.9% success rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div>
+            <div class="stat-label">Pending</div>
+            <div class="stat-value">62</div>
+            <div class="stat-change down"><i class="fa-solid fa-arrow-down"></i> Down from 134</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="stat-label">Failed deliveries</div>
+            <div class="stat-value">33</div>
+            <div class="stat-change down"><i class="fa-solid fa-arrow-down"></i> 2.8% failure rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon teal"><i class="fa-solid fa-paper-plane"></i></div>
+            <div class="stat-label">Reminders sent</div>
+            <div class="stat-value">218</div>
+            <div class="stat-change up"><i class="fa-solid fa-arrow-up"></i> Auto-dispatched</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Delivery analytics — Term 2, 2025</span>
+              <span class="badge badge-info">Live</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-bars">
+                <div class="chart-bar"><div class="bar-value">198</div><div class="bar-track"><div class="bar-fill" style="height:75%"></div></div><div class="bar-label">Mon</div></div>
+                <div class="chart-bar"><div class="bar-value">243</div><div class="bar-track"><div class="bar-fill" style="height:92%"></div></div><div class="bar-label">Tue</div></div>
+                <div class="chart-bar"><div class="bar-value">167</div><div class="bar-track"><div class="bar-fill" style="height:63%"></div></div><div class="bar-label">Wed</div></div>
+                <div class="chart-bar"><div class="bar-value">289</div><div class="bar-track"><div class="bar-fill" style="height:109%;background:var(--accent)"></div></div><div class="bar-label">Thu</div></div>
+                <div class="chart-bar"><div class="bar-value">194</div><div class="bar-track"><div class="bar-fill" style="height:73%"></div></div><div class="bar-label">Fri</div></div>
+                <div class="chart-bar"><div class="bar-value">0</div><div class="bar-track"><div class="bar-fill" style="height:0%"></div></div><div class="bar-label">Sat</div></div>
+                <div class="chart-bar"><div class="bar-value">0</div><div class="bar-track"><div class="bar-fill" style="height:0%"></div></div><div class="bar-label">Sun</div></div>
+              </div>
+              <div class="divider"></div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:var(--secondary);display:inline-block"></span> WhatsApp 683 (62%)</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block"></span> Email 312 (28%)</div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:var(--warning);display:inline-block"></span> SMS 96 (9%)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Delivery breakdown</span>
+            </div>
+            <div class="card-body" style="display:flex;align-items:center;gap:24px">
+              <div class="donut">
+                <div class="donut-hole">91.9%</div>
+              </div>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--success)"></div><span>Delivered</span><strong style="margin-left:auto;padding-left:16px">1,091</strong></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div><span>Pending</span><strong style="margin-left:auto;padding-left:16px">62</strong></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div><span>Failed</span><strong style="margin-left:auto;padding-left:16px">33</strong></div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--border2)"></div><span>No contact</span><strong style="margin-left:auto;padding-left:16px">0</strong></div>
+              </div>
+            </div>
+            <div class="divider" style="margin:0 20px"></div>
+            <div class="card-body" style="padding-top:12px">
+              <div style="font-size:12px;color:var(--text2);margin-bottom:10px;font-weight:600">Channel performance</div>
+              <div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>WhatsApp</span><span style="font-weight:600;color:var(--success)">97.2%</span></div><div class="progress-bar"><div class="progress-fill success" style="width:97%"></div></div></div>
+              <div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>Email</span><span style="font-weight:600;color:var(--info)">89.4%</span></div><div class="progress-bar"><div class="progress-fill" style="width:89%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>SMS</span><span style="font-weight:600;color:var(--warning)">74.1%</span></div><div class="progress-bar"><div class="progress-fill warning" style="width:74%"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent activity</span>
+            <button class="btn btn-ghost btn-sm" onclick="navigate('audit')">View all <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+          <div class="card-body">
+            <div class="audit-item"><div class="audit-dot"></div><div class="audit-content"><div class="audit-action"><strong>1,186 reports</strong> uploaded from Academic Bridge — Term 2, 2025 batch</div><div class="audit-time">Today · 09:23 AM · by Dr. Sarah Muwanga</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--success)"></div><div class="audit-content"><div class="audit-action">Smart matching completed — <strong>1,184 of 1,186</strong> reports matched (99.8% accuracy)</div><div class="audit-time">Today · 09:26 AM · Automated</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--info)"></div><div class="audit-content"><div class="audit-action"><strong>683 reports</strong> delivered via WhatsApp · <strong>312</strong> via Email · <strong>96</strong> via SMS</div><div class="audit-time">Today · 09:41 AM · Automated</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--warning)"></div><div class="audit-content"><div class="audit-action">Reminder batch sent to <strong>62 pending</strong> contacts</div><div class="audit-time">Today · 10:00 AM · Automated</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Reports -->
+      <div class="page" id="page-upload">
+        <div class="page-header">
+          <div>
+            <h1>Upload reports</h1>
+            <p>Upload PDF reports exported from Academic Bridge for automatic distribution</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><span class="card-title">Upload PDF batch</span></div>
+              <div class="card-body">
+                <div class="upload-zone" id="upload-zone" onclick="simulateUpload()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')">
+                  <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                  <div class="upload-title">Drop PDF reports here</div>
+                  <div class="upload-sub">or click to select files from your computer</div>
+                  <button class="btn btn-primary btn-sm" style="pointer-events:none"><i class="fa-solid fa-folder-open"></i> Browse files</button>
+                  <div class="upload-formats" style="margin-top:12px">Supports: PDF (Academic Bridge export format) · Max 200 files per batch</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card upload-progress" id="upload-progress">
+              <div class="card-header">
+                <span class="card-title">Processing batch</span>
+                <span class="badge badge-info" id="processing-badge">Extracting data...</span>
+              </div>
+              <div class="card-body">
+                <div style="margin-bottom:16px">
+                  <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+                    <span style="font-weight:500">Overall progress</span>
+                    <span id="progress-pct">0%</span>
+                  </div>
+                  <div class="progress-bar" style="height:8px"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+                </div>
+                <div id="processing-list">
+                  <div class="processing-item"><div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Term2_S4East_Reports.pdf</div><div style="font-size:11px;color:var(--text3)">42 student reports · Extracting...</div></div><div id="file1-status"><i class="fa-solid fa-spinner fa-spin" style="color:var(--text3)"></i></div></div>
+                  <div class="processing-item"><div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Term2_S4West_Reports.pdf</div><div style="font-size:11px;color:var(--text3)">38 student reports · Queued</div></div><div id="file2-status"><i class="fa-solid fa-clock" style="color:var(--text3)"></i></div></div>
+                  <div class="processing-item"><div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Term2_S5Science_Reports.pdf</div><div style="font-size:11px;color:var(--text3)">44 student reports · Queued</div></div><div id="file3-status"><i class="fa-solid fa-clock" style="color:var(--text3)"></i></div></div>
+                  <div class="processing-item"><div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div><div style="flex:1"><div style="font-size:13px;font-weight:500">Term2_S5Arts_Reports.pdf</div><div style="font-size:11px;color:var(--text3)">36 student reports · Queued</div></div><div id="file4-status"><i class="fa-solid fa-clock" style="color:var(--text3)"></i></div></div>
+                </div>
+                <button class="btn btn-primary" style="width:100%;margin-top:16px;display:none" id="view-matches-btn" onclick="navigate('matching')">View smart matching results <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><span class="card-title">Upload instructions</span></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;border-radius:50%;background:var(--secondary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div><div><div style="font-size:13px;font-weight:500">Download from Academic Bridge</div><div style="font-size:12px;color:var(--text2)">Go to Reports → Export → Select term → Download PDF batch</div></div></div>
+                  <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;border-radius:50%;background:var(--secondary);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div><div><div style="font-size:13px;font-weight:500">Upload here</div><div style="font-size:12px;color:var(--text2)">Drag and drop all PDF files or click to browse. Bulk uploads supported.</div></div></div>
+                  <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div><div><div style="font-size:13px;font-weight:500">AI auto-matches & distributes</div><div style="font-size:12px;color:var(--text2)">SmartReport AI reads student names and IDs, matches to records, and delivers automatically.</div></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><span class="card-title">Recent batches</span></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--surface2);border-radius:var(--radius)">
+                    <div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div style="flex:1"><div style="font-size:12px;font-weight:500">Term 2, 2025 Batch</div><div style="font-size:11px;color:var(--text3)">1,186 reports · Today</div></div>
+                    <span class="badge badge-success">Complete</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--surface2);border-radius:var(--radius)">
+                    <div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div style="flex:1"><div style="font-size:12px;font-weight:500">Term 1, 2025 Batch</div><div style="font-size:11px;color:var(--text3)">1,201 reports · 14 Apr 2025</div></div>
+                    <span class="badge badge-success">Complete</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--surface2);border-radius:var(--radius)">
+                    <div class="file-icon"><i class="fa-solid fa-file-pdf"></i></div>
+                    <div style="flex:1"><div style="font-size:12px;font-weight:500">Term 3, 2024 Batch</div><div style="font-size:11px;color:var(--text3)">1,178 reports · 18 Nov 2024</div></div>
+                    <span class="badge badge-success">Complete</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Matching -->
+      <div class="page" id="page-matching">
+        <div class="page-header">
+          <div>
+            <h1>Smart matching results</h1>
+            <p>1,186 reports processed · 1,184 matched (99.8%) · 2 require manual review</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm"><i class="fa-solid fa-filter"></i> Filter</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Distribution initiated for 1,184 matched reports','success');navigate('delivery')"><i class="fa-solid fa-paper-plane"></i> Distribute all matched</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span class="card-title">Matched reports</span>
+              <span class="badge badge-success">1,184 auto-matched</span>
+              <span class="badge badge-warning">2 manual review</span>
+            </div>
+            <div class="search-input">
+              <i class="fa-solid fa-search"></i>
+              <input type="text" placeholder="Search student name or ID...">
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr 2fr 1.5fr 1fr;gap:12px;padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border)">
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Student</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Class</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Matched contact</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Channel</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Confidence</div>
+          </div>
+          <div id="matching-table">
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-blue">AN</div><div><div class="match-name">Amara Nanteza</div><div class="match-id">KA-2024-031</div></div></div><div><span class="tag">S.4 East</span></div><div style="font-size:12px"><div style="font-weight:500">+256 772 345 001</div><div style="color:var(--text3)">amara.n@gmail.com</div></div><div><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill success" style="width:99%"></div></div><span class="confidence-num" style="color:var(--success)">99%</span></div></div>
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-green">BK</div><div><div class="match-name">Brian Kyomuhendo</div><div class="match-id">KA-2024-018</div></div></div><div><span class="tag">S.4 East</span></div><div style="font-size:12px"><div style="font-weight:500">brian.k@yahoo.com</div><div style="color:var(--text3)">No WhatsApp</div></div><div><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:97%"></div></div><span class="confidence-num" style="color:var(--info)">97%</span></div></div>
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-purple">CM</div><div><div class="match-name">Christine Mukaaya</div><div class="match-id">KA-2024-054</div></div></div><div><span class="tag">S.5 Science</span></div><div style="font-size:12px"><div style="font-weight:500">+256 754 678 902</div><div style="color:var(--text3)">Parent: +256 700 123 456</div></div><div><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill success" style="width:100%"></div></div><span class="confidence-num" style="color:var(--success)">100%</span></div></div>
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-amber">DM</div><div><div class="match-name">David Mugisha</div><div class="match-id">KA-2024-087</div></div></div><div><span class="tag">S.4 West</span></div><div style="font-size:12px"><div style="font-weight:500">+256 701 234 567</div><div style="color:var(--text3)">mugisha.d@gmail.com</div></div><div><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill success" style="width:98%"></div></div><span class="confidence-num" style="color:var(--success)">98%</span></div></div>
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-teal">EO</div><div><div class="match-name">Esther Okello</div><div class="match-id">KA-2024-102</div></div></div><div><span class="tag">S.5 Arts</span></div><div style="font-size:12px"><div style="font-weight:500">esther.o@gmail.com</div><div style="color:var(--text3)">No WhatsApp</div></div><div><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:95%"></div></div><span class="confidence-num" style="color:var(--info)">95%</span></div></div>
+            <div class="match-row" style="background:#FFFBEB"><div class="match-student"><div class="avatar" style="background:#FEF3C7;color:var(--warning)">JA</div><div><div class="match-name">Joseph Atim</div><div class="match-id" style="color:var(--warning)">⚠ Partial match</div></div></div><div><span class="tag">Unknown</span></div><div style="font-size:12px"><div style="font-weight:500;color:var(--text3)">No contact found</div><div style="color:var(--text3)">Manual review needed</div></div><div><span class="badge badge-warning"><i class="fa-solid fa-circle-question"></i> Pending</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill warning" style="width:62%"></div></div><span class="confidence-num" style="color:var(--warning)">62%</span></div></div>
+            <div class="match-row"><div class="match-student"><div class="avatar avatar-pink">RN</div><div><div class="match-name">Ruth Nabirye</div><div class="match-id">KA-2024-143</div></div></div><div><span class="tag">S.6 Science</span></div><div style="font-size:12px"><div style="font-weight:500">+256 789 012 345</div><div style="color:var(--text3)">Parent WhatsApp backup</div></div><div><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></div><div class="confidence-bar"><div class="progress-bar" style="flex:1"><div class="progress-fill success" style="width:99%"></div></div><span class="confidence-num" style="color:var(--success)">99%</span></div></div>
+          </div>
+          <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)">
+            <span style="font-size:12px;color:var(--text3)">Showing 7 of 1,186 results</span>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-secondary btn-sm">Previous</button>
+              <button class="btn btn-primary btn-sm">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delivery Tracking -->
+      <div class="page" id="page-delivery">
+        <div class="page-header">
+          <div>
+            <h1>Delivery tracking</h1>
+            <p>Real-time status for Term 2, 2025 report distribution</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Reminder sent to 62 pending contacts','info')"><i class="fa-solid fa-bell"></i> Send reminders</button>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Retry queued for 33 failed deliveries','warning')"><i class="fa-solid fa-rotate-right"></i> Retry failed</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+          <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div class="stat-label">Delivered</div><div class="stat-value">1,091</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-eye"></i></div><div class="stat-label">Viewed</div><div class="stat-value">847</div></div>
+          <div class="stat-card"><div class="stat-icon teal"><i class="fa-solid fa-download"></i></div><div class="stat-label">Downloaded</div><div class="stat-value">612</div></div>
+          <div class="stat-card"><div class="stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-label">Failed</div><div class="stat-value">33</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Delivery status feed</span>
+            <div style="display:flex;gap:6px">
+              <span class="badge badge-gray" style="cursor:pointer" onclick="filterDelivery('all')">All</span>
+              <span class="badge badge-success" style="cursor:pointer" onclick="filterDelivery('delivered')">Delivered</span>
+              <span class="badge badge-warning" style="cursor:pointer" onclick="filterDelivery('pending')">Pending</span>
+              <span class="badge badge-danger" style="cursor:pointer" onclick="filterDelivery('failed')">Failed</span>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Student</th><th>Class</th><th>Channel</th><th>Sent at</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="delivery-table">
+                <tr><td><div class="match-student"><div class="avatar avatar-blue" style="width:28px;height:28px;font-size:10px">AN</div><div><div style="font-weight:500;font-size:13px">Amara Nanteza</div><div style="font-size:11px;color:var(--text3)">KA-2024-031</div></div></div></td><td>S.4 East</td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-success"><span class="badge-dot"></span> Delivered</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast('Resent to Amara Nanteza','info')"><i class="fa-solid fa-rotate-right"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-green" style="width:28px;height:28px;font-size:10px">BK</div><div><div style="font-weight:500;font-size:13px">Brian Kyomuhendo</div><div style="font-size:11px;color:var(--text3)">KA-2024-018</div></div></div></td><td>S.4 East</td><td><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-info"><span class="badge-dot"></span> Viewed</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-rotate-right"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-purple" style="width:28px;height:28px;font-size:10px">CM</div><div><div style="font-weight:500;font-size:13px">Christine Mukaaya</div><div style="font-size:11px;color:var(--text3)">KA-2024-054</div></div></div></td><td>S.5 Science</td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-teal"><span class="badge-dot"></span> Downloaded</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-rotate-right"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar" style="width:28px;height:28px;font-size:10px;background:#FEF3C7;color:var(--warning)">JA</div><div><div style="font-weight:500;font-size:13px">Joseph Atim</div><div style="font-size:11px;color:var(--text3)">KA-2024-099</div></div></div></td><td>S.4 West</td><td><span class="badge badge-gray"><i class="fa-solid fa-sms"></i> SMS</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-warning"><span class="badge-dot"></span> Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast('Reminder sent to Joseph Atim','info')"><i class="fa-solid fa-bell"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar" style="width:28px;height:28px;font-size:10px;background:#FEF2F2;color:var(--danger)">PO</div><div><div style="font-weight:500;font-size:13px">Patrick Oryema</div><div style="font-size:11px;color:var(--text3)">KA-2024-156</div></div></div></td><td>S.5 Arts</td><td><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-danger"><span class="badge-dot"></span> Failed</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast('Retry queued for Patrick Oryema','warning')"><i class="fa-solid fa-rotate-right"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-teal" style="width:28px;height:28px;font-size:10px">EO</div><div><div style="font-weight:500;font-size:13px">Esther Okello</div><div style="font-size:11px;color:var(--text3)">KA-2024-102</div></div></div></td><td>S.5 Arts</td><td><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></td><td style="font-size:12px;color:var(--text3)">Today 09:41</td><td><span class="badge badge-success"><span class="badge-dot"></span> Delivered</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-rotate-right"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Database -->
+      <div class="page" id="page-students">
+        <div class="page-header">
+          <div>
+            <h1>Student database</h1>
+            <p>1,247 students · All classes · 2024/2025 academic year</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary btn-sm"><i class="fa-solid fa-upload"></i> Import CSV</button>
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-add-student').classList.add('active')"><i class="fa-solid fa-plus"></i> Add student</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;gap:8px">
+              <div class="search-input" style="width:240px">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" placeholder="Search students..." id="student-search" oninput="filterStudentsTable(this.value)">
+              </div>
+              <select class="form-input" style="width:130px" onchange="filterStudentsTable(document.getElementById('student-search').value)">
+                <option>All classes</option><option>S.4 East</option><option>S.4 West</option><option>S.5 Science</option><option>S.5 Arts</option><option>S.6 Science</option><option>S.6 Arts</option>
+              </select>
+            </div>
+            <div style="font-size:12px;color:var(--text3)">Showing 7 of 1,247</div>
+          </div>
+          <div class="table-container">
+            <table id="students-table">
+              <thead><tr><th>Student</th><th>Class</th><th>Student contact</th><th>Parent contact</th><th>Preferred delivery</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td><div class="match-student"><div class="avatar avatar-blue">AN</div><div><div style="font-weight:500">Amara Nanteza</div><div style="font-size:11px;color:var(--text3)">KA-2024-031</div></div></div></td><td>S.4 East</td><td><div style="font-size:12px"><div>+256 772 345 001</div><div style="color:var(--text3)">amara.n@gmail.com</div></div></td><td><div style="font-size:12px"><div>+256 701 234 567</div><div style="color:var(--text3)">parent.nanteza@gmail.com</div></div></td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm" onclick="showToast('Opening student record...','info')"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-green">BK</div><div><div style="font-weight:500">Brian Kyomuhendo</div><div style="font-size:11px;color:var(--text3)">KA-2024-018</div></div></div></td><td>S.4 East</td><td><div style="font-size:12px"><div style="color:var(--text3)">No phone</div><div>brian.k@yahoo.com</div></div></td><td><div style="font-size:12px"><div>+256 772 345 222</div><div style="color:var(--text3)">kyomuhendo.p@gmail.com</div></div></td><td><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-purple">CM</div><div><div style="font-weight:500">Christine Mukaaya</div><div style="font-size:11px;color:var(--text3)">KA-2024-054</div></div></div></td><td>S.5 Science</td><td><div style="font-size:12px"><div>+256 754 678 902</div><div style="color:var(--text3)">c.mukaaya@outlook.com</div></div></td><td><div style="font-size:12px"><div>+256 700 123 456</div><div style="color:var(--text3)">mukaaya.j@gmail.com</div></div></td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-amber">DM</div><div><div style="font-weight:500">David Mugisha</div><div style="font-size:11px;color:var(--text3)">KA-2024-087</div></div></div></td><td>S.4 West</td><td><div style="font-size:12px"><div>+256 701 234 567</div><div style="color:var(--text3)">mugisha.d@gmail.com</div></div></td><td><div style="font-size:12px"><div>+256 789 012 678</div><div style="color:var(--text3)">mugisha.r@yahoo.com</div></div></td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-teal">EO</div><div><div style="font-weight:500">Esther Okello</div><div style="font-size:11px;color:var(--text3)">KA-2024-102</div></div></div></td><td>S.5 Arts</td><td><div style="font-size:12px"><div>esther.o@gmail.com</div><div style="color:var(--text3)">No phone registered</div></div></td><td><div style="font-size:12px"><div>+256 712 345 890</div><div style="color:var(--text3)">okello.m@gmail.com</div></div></td><td><span class="badge badge-info"><i class="fa-solid fa-envelope"></i> Email</span></td><td><span class="badge badge-warning">Incomplete</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar avatar-pink">RN</div><div><div style="font-weight:500">Ruth Nabirye</div><div style="font-size:11px;color:var(--text3)">KA-2024-143</div></div></div></td><td>S.6 Science</td><td><div style="font-size:12px"><div>+256 789 012 345</div><div style="color:var(--text3)">r.nabirye@gmail.com</div></div></td><td><div style="font-size:12px"><div>+256 756 789 012</div><div style="color:var(--text3)">nabirye.f@yahoo.com</div></div></td><td><span class="badge badge-success"><i class="fa-brands fa-whatsapp"></i> WhatsApp</span></td><td><span class="badge badge-success">Active</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+                <tr><td><div class="match-student"><div class="avatar" style="background:#FEE2E2;color:#DC2626">SB</div><div><div style="font-weight:500">Samuel Byaruhanga</div><div style="font-size:11px;color:var(--text3)">KA-2024-167</div></div></div></td><td>S.6 Arts</td><td><div style="font-size:12px"><div style="color:var(--danger)">No contact on file</div><div style="color:var(--text3)">—</div></div></td><td><div style="font-size:12px"><div style="color:var(--text3)">No parent contact</div></div></td><td><span class="badge badge-danger"><i class="fa-solid fa-ban"></i> None</span></td><td><span class="badge badge-danger">No contact</span></td><td><button class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen-to-square"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border)">
+            <span style="font-size:12px;color:var(--text3)">Showing 7 of 1,247 students</span>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-secondary btn-sm">Previous</button>
+              <button class="btn btn-primary btn-sm">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div class="page" id="page-audit">
+        <div class="page-header">
+          <div><h1>Audit log</h1><p>Complete activity history — all administrator actions and system events</p></div>
+          <button class="btn btn-secondary btn-sm" onclick="showToast('Audit log exported','success')"><i class="fa-solid fa-download"></i> Export log</button>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Activity history</span>
+            <div style="display:flex;gap:8px">
+              <select class="form-input" style="width:120px;font-size:12px"><option>All types</option><option>Upload</option><option>Delivery</option><option>Login</option><option>System</option></select>
+              <input type="date" class="form-input" style="width:140px;font-size:12px" value="2025-06-12">
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="audit-item"><div class="audit-dot" style="background:var(--info)"></div><div class="audit-content"><div class="audit-action"><strong>Admin login</strong> — Dr. Sarah Muwanga authenticated successfully from 197.157.x.x</div><div class="audit-time">12 Jun 2025 · 08:14:32 AM · System</div></div></div>
+            <div class="audit-item"><div class="audit-dot"></div><div class="audit-content"><div class="audit-action"><strong>Batch upload initiated</strong> — 4 PDF files (1,186 reports) uploaded to SmartReport AI storage</div><div class="audit-time">12 Jun 2025 · 09:23:14 AM · Dr. Sarah Muwanga</div></div></div>
+            <div class="audit-item"><div class="audit-dot"></div><div class="audit-content"><div class="audit-action"><strong>AI extraction complete</strong> — Student names and IDs extracted from 1,186 report PDFs (avg. confidence 98.7%)</div><div class="audit-time">12 Jun 2025 · 09:24:02 AM · AI Engine</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--success)"></div><div class="audit-content"><div class="audit-action"><strong>Smart matching complete</strong> — 1,184 reports matched to student records · 2 flagged for manual review</div><div class="audit-time">12 Jun 2025 · 09:26:18 AM · AI Engine</div></div></div>
+            <div class="audit-item"><div class="audit-dot"></div><div class="audit-content"><div class="audit-action"><strong>Distribution approved</strong> — Dr. Sarah Muwanga authorised distribution of 1,184 matched reports</div><div class="audit-time">12 Jun 2025 · 09:28:00 AM · Dr. Sarah Muwanga</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--success)"></div><div class="audit-content"><div class="audit-action"><strong>WhatsApp delivery batch</strong> — 683 reports sent via WhatsApp Business API (97.2% delivered)</div><div class="audit-time">12 Jun 2025 · 09:41:23 AM · Automated</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--info)"></div><div class="audit-content"><div class="audit-action"><strong>Email delivery batch</strong> — 312 reports sent via SMTP (89.4% delivered)</div><div class="audit-time">12 Jun 2025 · 09:41:45 AM · Automated</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--warning)"></div><div class="audit-content"><div class="audit-action"><strong>SMS notification batch</strong> — 96 SMS reminders sent to contacts without WhatsApp or Email (74.1% delivered)</div><div class="audit-time">12 Jun 2025 · 09:42:00 AM · Automated</div></div></div>
+            <div class="audit-item"><div class="audit-dot" style="background:var(--warning)"></div><div class="audit-content"><div class="audit-action"><strong>Automated reminder dispatched</strong> — 62 follow-up messages sent to pending contacts</div><div class="audit-time">12 Jun 2025 · 10:00:00 AM · Scheduler</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="page" id="page-settings">
+        <div class="page-header"><h1>Settings</h1><p>Configure SmartReport AI for Kampala Academy Senior School</p></div>
+        <div class="two-col">
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><span class="card-title">School information</span></div>
+              <div class="card-body">
+                <div class="form-group"><label class="form-label">School name</label><input class="form-input" value="Kampala Academy Senior School"></div>
+                <div class="form-group"><label class="form-label">School code</label><input class="form-input" value="KASS-2024" readonly></div>
+                <div class="form-row" style="margin-bottom:16px">
+                  <div class="form-group" style="margin:0"><label class="form-label">Term</label><select class="form-input"><option selected>Term 2, 2025</option><option>Term 3, 2025</option></select></div>
+                  <div class="form-group" style="margin:0"><label class="form-label">Academic year</label><select class="form-input"><option selected>2024/2025</option></select></div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="showToast('School settings saved','success')"><i class="fa-solid fa-save"></i> Save changes</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Delivery channels</span></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:var(--radius)"><div style="display:flex;align-items:center;gap:10px"><i class="fa-brands fa-whatsapp" style="color:var(--success);font-size:20px"></i><div><div style="font-size:13px;font-weight:500">WhatsApp Business API</div><div style="font-size:11px;color:var(--text3)">Meta · Connected · 97.2% delivery</div></div></div><span class="badge badge-success">Active</span></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:var(--radius)"><div style="display:flex;align-items:center;gap:10px"><i class="fa-solid fa-envelope" style="color:var(--info);font-size:20px"></i><div><div style="font-size:13px;font-weight:500">Email (SMTP)</div><div style="font-size:11px;color:var(--text3)">Gmail Workspace · Connected · 89.4% delivery</div></div></div><span class="badge badge-success">Active</span></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:var(--radius)"><div style="display:flex;align-items:center;gap:10px"><i class="fa-solid fa-message" style="color:var(--warning);font-size:20px"></i><div><div style="font-size:13px;font-weight:500">SMS Gateway</div><div style="font-size:11px;color:var(--text3)">Africa's Talking · Connected · 74.1% delivery</div></div></div><span class="badge badge-success">Active</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="card-header"><span class="card-title">Automation rules</span></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font-size:13px;font-weight:500">Auto-distribute on upload</div><div style="font-size:11px;color:var(--text2)">Distribute reports immediately after matching</div></div><div style="display:flex;align-items:center;gap:8px"><div style="width:44px;height:24px;background:var(--secondary);border-radius:12px;position:relative;cursor:pointer"><div style="position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;right:3px"></div></div><span style="font-size:12px;color:var(--text2)">On</span></div></div>
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font-size:13px;font-weight:500">Auto-reminders</div><div style="font-size:11px;color:var(--text2)">Send reminders to pending contacts after 48 hours</div></div><div style="display:flex;align-items:center;gap:8px"><div style="width:44px;height:24px;background:var(--secondary);border-radius:12px;position:relative;cursor:pointer"><div style="position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;right:3px"></div></div><span style="font-size:12px;color:var(--text2)">On</span></div></div>
+                  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><div><div style="font-size:13px;font-weight:500">Parent notification</div><div style="font-size:11px;color:var(--text2)">Always notify parents in addition to students</div></div><div style="display:flex;align-items:center;gap:8px"><div style="width:44px;height:24px;background:var(--border2);border-radius:12px;position:relative;cursor:pointer"><div style="position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px"></div></div><span style="font-size:12px;color:var(--text2)">Off</span></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Storage & cloud</span></div>
+              <div class="card-body">
+                <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>Cloud storage used</span><span style="font-weight:600">4.2 GB / 20 GB</span></div><div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:21%"></div></div></div>
+                <div style="font-size:12px;color:var(--text2)">Reports stored: 3,565 files · Retention: 5 years</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px">Storage provider: AWS S3 (eu-west-1)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── STUDENT PAGES ─── -->
+
+      <!-- Student Dashboard -->
+      <div class="page" id="page-student-dashboard">
+        <div class="portal-header">
+          <div class="portal-student-info">
+            <div class="portal-avatar">AN</div>
+            <div>
+              <div style="font-size:18px;font-weight:600">Amara Nanteza</div>
+              <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:2px">KA-2024-031 · S.4 East · Kampala Academy Senior School</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <span class="badge badge-teal">Active student</span>
+                <span class="badge badge-info">3 reports available</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-file-lines"></i></div><div class="stat-label">Reports received</div><div class="stat-value">6</div></div>
+          <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-eye"></i></div><div class="stat-label">Reports viewed</div><div class="stat-value">5</div></div>
+          <div class="stat-card"><div class="stat-icon teal"><i class="fa-solid fa-download"></i></div><div class="stat-label">Downloaded</div><div class="stat-value">4</div></div>
+          <div class="stat-card"><div class="stat-icon amber"><i class="fa-solid fa-bell"></i></div><div class="stat-label">New notifications</div><div class="stat-value">1</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><span class="card-title">Current term report — Term 2, 2025</span><span class="badge badge-success"><span class="badge-dot"></span> New</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Aggregate</div><div style="font-size:28px;font-weight:700;color:var(--success)">12</div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Division</div><div style="font-size:28px;font-weight:700">II</div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Position</div><div style="font-size:28px;font-weight:700">3<span style="font-size:14px">rd</span></div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Out of</div><div style="font-size:28px;font-weight:700">42</div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="document.getElementById('modal-report').classList.add('active')"><i class="fa-solid fa-eye"></i> View full report</button>
+              <button class="btn btn-secondary" onclick="showToast('Report downloaded','success')"><i class="fa-solid fa-download"></i> Download PDF</button>
+              <button class="btn btn-secondary" onclick="showToast('QR code generated','info')"><i class="fa-solid fa-qrcode"></i> QR access</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Previous reports</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+            <div class="report-card" onclick="document.getElementById('modal-report').classList.add('active')"><div class="report-icon"><i class="fa-solid fa-file-pdf"></i></div><div><div class="report-name">Term 1, 2025 Report</div><div class="report-meta">Delivered 14 Apr 2025 · Aggregate 14 · Division II</div></div><div class="report-actions"><span class="badge badge-info">Viewed</span><button class="btn btn-ghost btn-sm" onclick="showToast('Downloaded','success');event.stopPropagation()"><i class="fa-solid fa-download"></i></button></div></div>
+            <div class="report-card" onclick="document.getElementById('modal-report').classList.add('active')"><div class="report-icon"><i class="fa-solid fa-file-pdf"></i></div><div><div class="report-name">Term 3, 2024 Report</div><div class="report-meta">Delivered 18 Nov 2024 · Aggregate 16 · Division II</div></div><div class="report-actions"><span class="badge badge-teal">Downloaded</span><button class="btn btn-ghost btn-sm" onclick="showToast('Downloaded','success');event.stopPropagation()"><i class="fa-solid fa-download"></i></button></div></div>
+            <div class="report-card" onclick="document.getElementById('modal-report').classList.add('active')"><div class="report-icon"><i class="fa-solid fa-file-pdf"></i></div><div><div class="report-name">Term 2, 2024 Report</div><div class="report-meta">Delivered 9 Aug 2024 · Aggregate 18 · Division III</div></div><div class="report-actions"><span class="badge badge-teal">Downloaded</span><button class="btn btn-ghost btn-sm" onclick="showToast('Downloaded','success');event.stopPropagation()"><i class="fa-solid fa-download"></i></button></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PARENT PAGES ─── -->
+      <div class="page" id="page-parent-dashboard">
+        <div class="portal-header" style="background:linear-gradient(135deg,#1E3A5F,#4C1D95)">
+          <div class="portal-student-info">
+            <div class="portal-avatar" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6)">MN</div>
+            <div>
+              <div style="font-size:18px;font-weight:600">Mrs. Florence Nanteza</div>
+              <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:2px">Parent · Monitoring 1 child · Kampala Academy Senior School</div>
+              <div style="display:flex;gap:8px;margin-top:8px">
+                <span class="badge badge-purple">Parent portal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header"><span class="card-title">Child: Amara Nanteza — S.4 East</span><span class="badge badge-success">KA-2024-031</span></div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Current term</div><div style="font-size:28px;font-weight:700;color:var(--success)">Div II</div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Aggregate</div><div style="font-size:28px;font-weight:700">12</div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Position</div><div style="font-size:28px;font-weight:700">3rd</div></div>
+              <div style="text-align:center;padding:16px;background:var(--surface2);border-radius:var(--radius)"><div style="font-size:11px;color:var(--text3);text-transform:uppercase;font-weight:600;margin-bottom:4px">Trend</div><div style="font-size:28px;font-weight:700;color:var(--success)">↑</div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="document.getElementById('modal-report').classList.add('active')"><i class="fa-solid fa-eye"></i> View report</button>
+              <button class="btn btn-secondary" onclick="showToast('Report downloaded','success')"><i class="fa-solid fa-download"></i> Download</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Academic performance history</span></div>
+          <div class="card-body">
+            <div class="chart-bars" style="align-items:flex-end">
+              <div class="chart-bar"><div class="bar-value" style="font-size:10px">Div III</div><div class="bar-track"><div class="bar-fill" style="height:55%;background:var(--warning)"></div></div><div class="bar-label">T2 2024</div></div>
+              <div class="chart-bar"><div class="bar-value" style="font-size:10px">Div III</div><div class="bar-track"><div class="bar-fill" style="height:60%;background:var(--warning)"></div></div><div class="bar-label">T3 2024</div></div>
+              <div class="chart-bar"><div class="bar-value" style="font-size:10px">Div II</div><div class="bar-track"><div class="bar-fill" style="height:78%"></div></div><div class="bar-label">T1 2025</div></div>
+              <div class="chart-bar"><div class="bar-value" style="font-size:10px">Div II</div><div class="bar-track"><div class="bar-fill" style="height:85%;background:var(--accent)"></div></div><div class="bar-label">T2 2025</div></div>
+            </div>
+            <div style="margin-top:8px;padding:10px;background:var(--surface2);border-radius:var(--radius);font-size:12px;color:var(--text2)">
+              <i class="fa-solid fa-arrow-trend-up" style="color:var(--success)"></i> Amara has shown consistent improvement over the last 4 terms. Division improved from III to II.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<script>
+let currentRole = 'admin';
+let activeNavItem = 'dashboard';
+
+const navConfigs = {
+  admin: [
+    { section: 'Overview' },
+    { id: 'dashboard', icon: 'fa-solid fa-chart-pie', label: 'Dashboard' },
+    { section: 'Reports' },
+    { id: 'upload', icon: 'fa-solid fa-cloud-arrow-up', label: 'Upload reports', badge: '3' },
+    { id: 'matching', icon: 'fa-solid fa-wand-magic-sparkles', label: 'Smart matching' },
+    { id: 'delivery', icon: 'fa-solid fa-paper-plane', label: 'Delivery tracking' },
+    { section: 'Management' },
+    { id: 'students', icon: 'fa-solid fa-users', label: 'Student database' },
+    { id: 'audit', icon: 'fa-solid fa-list-check', label: 'Audit log' },
+    { id: 'settings', icon: 'fa-solid fa-gear', label: 'Settings' },
+  ],
+  student: [
+    { section: 'My portal' },
+    { id: 'student-dashboard', icon: 'fa-solid fa-gauge-high', label: 'Dashboard' },
+    { id: 'student-dashboard', icon: 'fa-solid fa-file-lines', label: 'My reports', badge: '1' },
+    { id: 'student-dashboard', icon: 'fa-solid fa-clock-rotate-left', label: 'Academic history' },
+    { id: 'student-dashboard', icon: 'fa-solid fa-bell', label: 'Notifications' },
+    { id: 'student-dashboard', icon: 'fa-solid fa-qrcode', label: 'QR access' },
+  ],
+  parent: [
+    { section: 'Parent portal' },
+    { id: 'parent-dashboard', icon: 'fa-solid fa-gauge-high', label: 'Dashboard' },
+    { id: 'parent-dashboard', icon: 'fa-solid fa-child', label: "Child's reports", badge: '1' },
+    { id: 'parent-dashboard', icon: 'fa-solid fa-chart-line', label: 'Performance' },
+    { id: 'parent-dashboard', icon: 'fa-solid fa-bell', label: 'Notifications' },
+  ]
+};
+
+const userProfiles = {
+  admin: { name: 'Dr. Sarah Muwanga', role: 'Administrator', initials: 'SM' },
+  student: { name: 'Amara Nanteza', role: 'Student · S.4 East', initials: 'AN' },
+  parent: { name: 'Mrs. Florence Nanteza', role: 'Parent', initials: 'MN' },
+};
+
+function setRole(r) {
+  currentRole = r;
+  document.querySelectorAll('.role-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['admin','student','parent'][i] === r);
+  });
+  const emailMap = { admin: 'admin@kampalaacademy.ac.ug', student: 'amara.nanteza@kampalaacademy.ac.ug', parent: 'parent@kampalaacademy.ac.ug' };
+  document.getElementById('login-email').value = emailMap[r];
+}
+
+function buildNav() {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  const items = navConfigs[currentRole];
+  items.forEach(item => {
+    if (item.section) {
+      nav.innerHTML += `<div class="sidebar-section">${item.section}</div>`;
+    } else {
+      const badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+      nav.innerHTML += `<a class="nav-item" onclick="navigate('${item.id}')" id="nav-${item.id}"><span class="nav-icon"><i class="${item.icon}"></i></span>${item.label}${badge}</a>`;
+    }
+  });
+}
+
+function navigate(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + pageId);
+  if (navEl) navEl.classList.add('active');
+  const titleMap = {
+    dashboard: 'Dashboard overview',
+    upload: 'Upload reports',
+    matching: 'Smart matching',
+    delivery: 'Delivery tracking',
+    students: 'Student database',
+    audit: 'Audit log',
+    settings: 'Settings',
+    'student-dashboard': 'My portal',
+    'parent-dashboard': 'Parent portal',
+  };
+  document.getElementById('topbar-title').textContent = titleMap[pageId] || pageId;
+  activeNavItem = pageId;
+}
+
+function doLogin() {
+  document.getElementById('auth-layer').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  buildNav();
+  const p = userProfiles[currentRole];
+  document.getElementById('user-name').textContent = p.name;
+  document.getElementById('user-role').textContent = p.role;
+  document.getElementById('user-avatar').textContent = p.initials;
+  const firstPage = currentRole === 'admin' ? 'dashboard' : currentRole === 'student' ? 'student-dashboard' : 'parent-dashboard';
+  navigate(firstPage);
+  showToast(`Welcome back, ${p.name.split(' ')[0]}`, 'success');
+}
+
+function doLogout() {
+  document.getElementById('auth-layer').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+function showToast(msg, type = 'info') {
+  const tc = document.getElementById('toasts');
+  const icons = { success: 'fa-circle-check', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+  const colors = { success: 'var(--success)', warning: 'var(--warning)', info: 'var(--info)' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="fa-solid ${icons[type]}" style="color:${colors[type]}"></i><span style="flex:1;font-size:13px">${msg}</span><i class="fa-solid fa-xmark" style="color:var(--text3);cursor:pointer" onclick="this.parentElement.remove()"></i>`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function addStudentSuccess() {
+  closeModal('modal-add-student');
+  showToast('Student record created successfully', 'success');
+}
+
+let uploadTimer = null;
+function simulateUpload() {
+  const prog = document.getElementById('upload-progress');
+  prog.classList.add('active');
+  const fill = document.getElementById('progress-fill');
+  const pct = document.getElementById('progress-pct');
+  const badge = document.getElementById('processing-badge');
+  let p = 0;
+  showToast('Processing 4 PDF files...', 'info');
+  const iv = setInterval(() => {
+    p += Math.random() * 8;
+    if (p >= 100) { p = 100; clearInterval(iv); }
+    fill.style.width = p + '%';
+    pct.textContent = Math.round(p) + '%';
+    if (p > 25) { document.getElementById('file1-status').innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i>'; }
+    if (p > 50) { document.getElementById('file2-status').innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i>'; }
+    if (p > 75) { document.getElementById('file3-status').innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i>'; }
+    if (p >= 100) {
+      document.getElementById('file4-status').innerHTML = '<i class="fa-solid fa-circle-check" style="color:var(--success)"></i>';
+      badge.textContent = '1,186 reports extracted';
+      badge.className = 'badge badge-success';
+      document.getElementById('view-matches-btn').style.display = 'flex';
+      fill.classList.add('success');
+      showToast('All reports extracted successfully — smart matching ready', 'success');
+    }
+  }, 200);
+}
+
+function filterStudents(val) {
+  // Global search hint
+  if (val.length > 1) showToast(`Searching for "${val}"...`, 'info');
+}
+
+function filterStudentsTable(val) {
+  const rows = document.querySelectorAll('#students-table tbody tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function filterDelivery(status) {
+  showToast(`Filtering by: ${status}`, 'info');
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+  }
+});
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('active'); });
+});
+</script>
+</body>
+</html>
